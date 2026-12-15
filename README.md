@@ -1,4 +1,6 @@
-# Blockly-DS demo
+# Blockly AI
+
+Block-based tools for building RAG apps. Built by David Amo, Undergraduate Research Fellow, Alma College CORE Program.
 
 **Live demo:** https://david55554.github.io/blockly-rag-demo/
 
