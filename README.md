@@ -1,6 +1,6 @@
 # Blockly AI
 
-Block-based tools for building RAG apps. Built by David Amo, Undergraduate Research Fellow, Alma College CORE Program.
+Block-based tools for building RAG apps. RAG and LLM blocks developed by David Amo, Undergraduate Research Fellow, Alma College CORE Program, on the Blockly AI platform led by Dr. Luiz C. Barboza.
 
 **Live demo:** https://david55554.github.io/blockly-rag-demo/
 
