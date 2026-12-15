@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" value="notranslate">
+  <title>Blockly-DS</title>
+  <link rel="stylesheet" href="style.css">
+
+
+
+  <style>.demoNote{margin:2px 0 0;font:14px/1.4 sans-serif;color:#555}</style>
+  <script>
+  // Hosted demo: start from example blocks unless this browser has saved work.
+  try {
+    if (!localStorage.getItem(location.href.split("#")[0])) {
+      window.addEventListener('load', function () { setTimeout(function () { Code.workspace.zoomToFit(); }, 300); });
+      sessionStorage.loadOnceBlocks = '<xml><block type="log" x="200" y="20"><value name="log"><block type="content_message"><value name="PROMPT"><block type="text"><field name="TEXT">what is the capital of MI?</field></block></value><value name="MODEL"><block type="content_model"><field name="VENDOR">Google</field><field name="MODEL">models/gemini-3-flash-preview</field><value name="API_KEY"><block type="text"><field name="TEXT">paste your Google API key</field></block></value><value name="SYS_INSTRUCTIONS"><block type="text"><field name="TEXT">you are an AI expert</field></block></value><value name="TEMPERATURE"><block type="math_number"><field name="NUM">1</field></block></value><value name="MAX_TOKENS"><block type="math_number"><field name="NUM">2222</field></block></value></block></value></block></value></block><block type="agent" x="200" y="330"><field name="VENDOR">Google</field><field name="MODEL">models/gemini-3-flash-preview</field><value name="API_KEY"><block type="text"><field name="TEXT">paste your Google API key</field></block></value><value name="TOOLS"><block type="lists_create_with"><mutation items="2"></mutation><value name="ADD0"><block type="procedures_callreturn"><mutation name="homeTown"></mutation></block></value><value name="ADD1"><block type="procedures_callreturn"><mutation name="prefTemp"></mutation></block></value></block></value><value name="SYSPROMPT"><block type="text"><field name="TEXT">you are a newscaster</field></block></value><value name="MESSAGES"><block type="text"><field name="TEXT">where is my hometown and what temperature unit do I prefer?</field></block></value></block><block type="procedures_defreturn" x="1010" y="330"><field name="NAME">homeTown</field><comment pinned="false" h="80" w="160">Returns the user&#x27;s hometown as &#x27;City-State&#x27;.</comment><value name="RETURN"><block type="text"><field name="TEXT">Alma-MI</field></block></value></block><block type="procedures_defreturn" x="1010" y="450"><field name="NAME">prefTemp</field><comment pinned="false" h="80" w="160">Returns the user&#x27;s preferred temperature unit: C or F.</comment><value name="RETURN"><block type="text"><field name="TEXT">C</field></block></value></block></xml>';
+    }
+  } catch (e) {}
+  </script>
+</head>
+<body>
+  <table width="100%" height="100%">
+    <tr>
+      <td>
+        <h1>Blockly-DS
+          <span id="title"></span>
+        </h1>
+        <p class="demoNote">Demo: connect blocks and open the JavaScript or Python tab to see the generated code. To run AI blocks with the Play button, paste your own API key into the blocks.</p>
+      </td>
+      <td class="farSide">
+        <select id="languageMenu"></select>
+        <button onclick="download()">csv</button>
+        <a class="privacyLink" href="https://policies.google.com/privacy">Privacy</a>
+      </td>
+    </tr>
+    <tr>
+      <td colspan=2>
+        <table width="100%">
+          <tr id="tabRow" height="1em">
+
+            <td id="tab_blocks" class="tabon">...</td>
+            <td class="tabmin tab_collapse">&nbsp;</td>
+            
+            <td id="tab_Node" class="taboff tab_collapse" onclick="generated('JavaScript')">JavaScript</td>
+            <td class="tabmin tab_collapse">&nbsp;</td>
+            
+            <td id="tab_python" class="taboff tab_collapse" onclick="generated('Python')">Python</td>
+            <td class="tabmin tab_collapse">&nbsp;</td>
+
+            <td id="tab_R" class="taboff tab_collapse" onclick="generated('R')">R</td>
+            <td class="tabmin tab_collapse">&nbsp;</td>
+            
+            <td id="tab_Julia" class="taboff tab_collapse" onclick="generated('Julia')">Julia</td>
+            <td class="tabmin tab_collapse">&nbsp;</td>
+            
+            <td class="tabmin">&nbsp;</td>
+            <td id="tab_code" class="taboff">
+              <select id="code_menu"></select>
+            </td>
+            <td class="tabmax">
+              <button id="trashButton" class="notext" title="...">
+                <img src='blockly/media/1x1.gif' class="trash icon21">
+              </button>
+              <button id="linkButton" class="notext" title="...">
+                <img src='blockly/media/1x1.gif' class="link icon21">
+              </button>
+              <button id="runButton" class="notext primary" title="...">
+                <img src='blockly/media/1x1.gif' class="run icon21">
+              </button>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td height="99%" colspan=2 id="content_area">
+      </td>
+    </tr>
+  </table>
+
+  <div id="content_blocks" class="content"></div>
+
+  <div id="modal" class="modal" oncontextmenu="return false">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <div id="myPlot"></div>
+    </div>
+  </div>
+
+  </div>
+  <pre id="content_Node" class="content prettyprint lang-js"></pre>
+  <pre id="content_python" class="content prettyprint lang-py"></pre>
+  <pre id="content_R" class="content prettyprint lang-R"></pre>
+  <pre id="content_Julia" class="content prettyprint lang-Julia"></pre>
+
+
+  <xml id="toolbox" style="display: none">
+    <category name="%{BKY_CATLOGIC}" colour="%{BKY_LOGIC_HUE}">
+      <block type="controls_if"></block>
+      <block type="logic_compare"></block>
+      <block type="logic_operation"></block>
+      <block type="logic_negate"></block>
+      <block type="logic_boolean"></block>
+      <block type="logic_null"></block>
+      <block type="logic_ternary"></block>      
+    </category>
+    <category name="%{BKY_CATLOOPS}" colour="%{BKY_LOOPS_HUE}">
+      <block type="controls_repeat_ext">
+        <value name="TIMES">
+          <shadow type="math_number">
+            <field name="NUM">10</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="controls_whileUntil"></block>
+      <block type="controls_for">
+        <value name="FROM">
+          <shadow type="math_number">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="TO">
+          <shadow type="math_number">
+            <field name="NUM">10</field>
+          </shadow>
+        </value>
+        <value name="BY">
+          <shadow type="math_number">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="controls_forEach"></block>
+      <block type="controls_flow_statements"></block>
+    </category>
+    <category name="%{BKY_CATMATH}" colour="%{BKY_MATH_HUE}">      
+      <block type="math_number">
+        <field name="NUM">123</field>
+      </block>
+      <block type="math_arithmetic">
+        <value name="A">
+          <shadow type="math_number">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="B">
+          <shadow type="math_number">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_single">
+        <value name="NUM">
+          <shadow type="math_number">
+            <field name="NUM">9</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_trig">
+        <value name="NUM">
+          <shadow type="math_number">
+            <field name="NUM">45</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_constant"></block>
+      <block type="math_number_property">
+        <value name="NUMBER_TO_CHECK">
+          <shadow type="math_number">
+            <field name="NUM">0</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_round">
+        <value name="NUM">
+          <shadow type="math_number">
+            <field name="NUM">3.1</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_on_list"></block>
+      <block type="math_modulo">
+        <value name="DIVIDEND">
+          <shadow type="math_number">
+            <field name="NUM">64</field>
+          </shadow>
+        </value>
+        <value name="DIVISOR">
+          <shadow type="math_number">
+            <field name="NUM">10</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_constrain">
+        <value name="VALUE">
+          <shadow type="math_number">
+            <field name="NUM">50</field>
+          </shadow>
+        </value>
+        <value name="LOW">
+          <shadow type="math_number">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="HIGH">
+          <shadow type="math_number">
+            <field name="NUM">100</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_random_int">
+        <value name="FROM">
+          <shadow type="math_number">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="TO">
+          <shadow type="math_number">
+            <field name="NUM">100</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_random_float"></block>
+      <block type="math_atan2">
+        <value name="X">
+          <shadow type="math_number">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="Y">
+          <shadow type="math_number">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+      </block>
+    </category>
+    <category name="%{BKY_CATTEXT}" colour="%{BKY_TEXTS_HUE}">
+      <block type="text"></block>
+      <block type="text_print">
+        <value name="TEXT">
+          <shadow type="text">
+            <field name="TEXT"></field>
+          </shadow>
+        </value>
+      </block>
+      <block type="log"></block>
+      <block type="text_join"></block>
+      <block type="text_append">
+        <value name="TEXT">
+          <shadow type="text"></shadow>
+        </value>
+      </block>
+      <block type="text_length">
+        <value name="VALUE">
+          <shadow type="text">
+            <field name="TEXT">abc</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="text_isEmpty">
+        <value name="VALUE">
+          <shadow type="text">
+            <field name="TEXT"></field>
+          </shadow>
+        </value>
+      </block>
+      <block type="text_indexOf">
+        <value name="VALUE">
+          <block type="variables_get">
+            <field name="VAR">{textVariable}</field>
+          </block>
+        </value>
+        <value name="FIND">
+          <shadow type="text">
+            <field name="TEXT">abc</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="text_charAt">
+        <value name="VALUE">
+          <block type="variables_get">
+            <field name="VAR">{textVariable}</field>
+          </block>
+        </value>
+      </block>
+      <block type="text_getSubstring">
+        <value name="STRING">
+          <block type="variables_get">
+            <field name="VAR">{textVariable}</field>
+          </block>
+        </value>
+      </block>
+      <block type="text_changeCase">
+        <value name="TEXT">
+          <shadow type="text">
+            <field name="TEXT">abc</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="text_trim">
+        <value name="TEXT">
+          <shadow type="text">
+            <field name="TEXT">abc</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="text_prompt_ext">
+        <value name="TEXT">
+          <shadow type="text">
+            <field name="TEXT">abc</field>
+          </shadow>
+        </value>
+      </block>
+    </category>
+    <category name="%{BKY_CATLISTS}" colour="%{BKY_LISTS_HUE}">
+      <block type="lists_create_with">
+        <mutation items="0"></mutation>
+      </block>
+      <block type="lists_create_with"></block>
+      <block type="lists_repeat">
+        <value name="NUM">
+          <shadow type="math_number">
+            <field name="NUM">5</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="lists_length"></block>
+      <block type="lists_isEmpty"></block>
+      <block type="lists_indexOf">
+        <value name="VALUE">
+          <block type="variables_get">
+            <field name="VAR">{listVariable}</field>
+          </block>
+        </value>
+      </block>
+      <block type="lists_getIndex">
+        <value name="VALUE">
+          <block type="variables_get">
+            <field name="VAR">{listVariable}</field>
+          </block>
+        </value>
+      </block>
+      <block type="lists_setIndex">
+        <value name="LIST">
+          <block type="variables_get">
+            <field name="VAR">{listVariable}</field>
+          </block>
+        </value>
+      </block>
+      <block type="lists_getSublist">
+        <value name="LIST">
+          <block type="variables_get">
+            <field name="VAR">{listVariable}</field>
+          </block>
+        </value>
+      </block>
+      <block type="lists_split">
+        <value name="DELIM">
+          <shadow type="text">
+            <field name="TEXT">,</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="lists_sort"></block>
+    </category>
+    <category name="%{BKY_CATCOLOUR}" colour="%{BKY_COLOUR_HUE}">
+      <block type="colour_picker"></block>
+      <block type="colour_random"></block>
+      <block type="colour_rgb">
+        <value name="RED">
+          <shadow type="math_number">
+            <field name="NUM">100</field>
+          </shadow>
+        </value>
+        <value name="GREEN">
+          <shadow type="math_number">
+            <field name="NUM">50</field>
+          </shadow>
+        </value>
+        <value name="BLUE">
+          <shadow type="math_number">
+            <field name="NUM">0</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="colour_blend">
+        <value name="COLOUR1">
+          <shadow type="colour_picker">
+            <field name="COLOUR">#ff0000</field>
+          </shadow>
+        </value>
+        <value name="COLOUR2">
+          <shadow type="colour_picker">
+            <field name="COLOUR">#3333ff</field>
+          </shadow>
+        </value>
+        <value name="RATIO">
+          <shadow type="math_number">
+            <field name="NUM">0.5</field>
+          </shadow>
+        </value>
+      </block>
+    </category>
+    <sep></sep>
+    <category name="%{BKY_CATVARIABLES}" colour="%{BKY_VARIABLES_HUE}" custom="VARIABLE"></category>
+    <category name="%{BKY_CATFUNCTIONS}" colour="%{BKY_PROCEDURES_HUE}" custom="PROCEDURE"></category>
+    <sep></sep>
+    
+    <category name="Models" colour="#5566A6"> <!--Julio-->
+      <block type="linear_regression_model"></block>
+      <block type="logistic_regression_model"></block>
+      <block type="knn_model"></block>
+      <block type="naive_bayes_model"></block>
+      <block type="decision_tree_model"></block>
+      <block type="neural_network_model"></block>
+      <block type="kmeans"></block>
+    </category>
+
+    <category name="Predictors" colour="#9D65A6"> <!--Julio-->
+      <block type="linear_regression_predictor"></block>
+      <block type="logistic_regression_predictor"></block>
+      <block type="knn_predictor"></block>
+      <block type="naive_bayes_predictor"></block>
+      <block type="decision_tree_predictor"></block>
+      <block type="neural_network_predictor"></block>
+    </category>
+
+    <category name="Metrics" colour="#659AA6">
+      <block type="score"></block>
+      <block type="accuracy"></block>
+      <block type="confusionMatrix"></block>
+      <block type="precisionRecall"></block>
+      <block type="r2"></block>
+      <block type="correlation"></block>
+    </category>
+
+    <sep></sep>
+
+    <category name="Data Visualization" colour="green">
+      <block type="lineGraph"></block>
+      <block type="pieGraph"></block>
+      <block type="barGraph"></block>
+      <block type="histogramGraph"></block>
+      <block type="boxplotGraph"></block>
+      <block type="scatterGraph"></block>
+      <block type="tableViewGraph"></block>
+      <block type="mapGraph"></block>
+      <block type="heatMap"></block>
+      <block type="layout"></block>
+    </category>
+
+    <sep></sep>
+    <category name="Statistics" colour="#2E5159">
+      <block type="frequency"></block>
+      <block type="quartis"></block>
+    </category>
+    <category name="Data Analytics" colour="#596570">
+      <block type="dataframe_info"></block>
+      <block type="read"></block>
+      <block type="dataframe_dic"></block>
+      <block type="load"></block>
+      <block type="select"></block>
+      <block type="headTail"></block>
+      <block type="groupby"></block>
+      <block type="aggFunc"></block>
+      <block type="filter"></block>
+      <block type="train_test_split"></block>
+      <block type="selector_train_test_split"></block>
+      <block type="concat_dataframe"></block>
+      <block type="factorize"></block>
+      <block type="dummies"></block>
+      <block type="async"></block>
+    </category>
+    <sep></sep>
+    <category name="LLMs: RAG" colour="#9B5DE5">
+      <block type="content_model"></block>
+      <block type="content_message"></block>
+      <block type="embedding_model"></block>
+      <block type="documents"></block>
+      <block type="docs_chunks"></block>
+      <block type="docs_embeddings"></block>
+      <block type="vector_store"></block>
+      <block type="store_documents"></block>
+      <block type="similarity_search"></block>
+    </category>
+    <category name="LLMs: Agents" colour="#9B5DE5">
+      <block type="agent"></block>
+      <block type="agent_memory"></block>
+      <block type="mcp_server"></block>
+      <block type="mcp_client"></block>
+    </category>
+  </xml>
+
+  <div id="dataframe-info">
+  </div>
+
+  <div id="load">
+    <input type="file" id="input_file">
+  </div>
+  
+  <script src="blockly/appengine/storage.js"></script>
+  <script src="blockly/blockly_compressed.js"></script>
+  <script src="blockly/blocks_compressed.js"></script>
+  <script src="blockly/javascript_compressed.js"></script>
+  <script src="blockly/python_compressed.js"></script>
+  <script src="blockly/php_compressed.js"></script>
+  <script src="blockly/lua_compressed.js"></script>
+  <script src="blockly/dart_compressed.js"></script>
+
+  <!-- R generator -->
+  <script src="blockly/generators/R.js"></script>
+  <script src="blockly/generators/R/math.js"></script>
+  <script src="blockly/generators/R/logic.js"></script>
+  <script src="blockly/generators/R/loops.js"></script>
+  <script src="blockly/generators/R/text.js"></script>
+  <script src="blockly/generators/R/lists.js"></script>
+  <script src="blockly/generators/R/variables.js"></script>
+  <script src="blockly/generators/R/variables_dynamic.js"></script>
+  <script src="blockly/generators/R/procedures.js"></script>
+  <script src="blockly/generators/R/models.js"></script>
+  <script src="blockly/generators/R/predictions.js"></script>
+  <script src="blockly/generators/R/metrics.js"></script>
+  <script src="blockly/generators/R/statistics.js"></script>
+  <script src="blockly/generators/R/graphics.js"></script>
+  <script src="blockly/generators/R/dataAnalytics.js"></script>
+  
+  <!-- Node generator -->
+  <script src="blockly/generators/node.js"></script>
+  <script src="blockly/generators/Node/colour.js"></script>
+  <script src="blockly/generators/Node/lists.js"></script>
+  <script src="blockly/generators/Node/logic.js"></script>
+  <script src="blockly/generators/Node/loops.js"></script>
+  <script src="blockly/generators/Node/math.js"></script>
+  <script src="blockly/generators/Node/procedures.js"></script>
+  <script src="blockly/generators/Node/text.js"></script>
+  <script src="blockly/generators/Node/variables.js"></script>
+  <script src="blockly/generators/Node/variables_dynamic.js"></script>
+  
+  <script src="js/generators/Node/models.js"></script>
+  <script src="js/generators/Node/predictors.js"></script>
+  <script src="js/generators/Node/metrics.js"></script>
+  <script src="js/generators/Node/statistics.js"></script>
+  <script src="js/generators/Node/data-analytics.js"></script>
+  <script src="js/generators/Node/data-visualization.js"></script>
+
+  <script src="code.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/danfojs@1.1.2/lib/bundle.min.js"></script>
+  <script src="https://www.lactame.com/lib/ml/6.0.0/ml.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.12.1.min.js"></script>
+  <script src="node_modules/mathjs/dist/math.js" type="text/javascript"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/simple-statistics/7.1.0/simple-statistics.min.js"></script>
+
+  <script src="js/generator_stubs.js"></script>
+  <script src="js/block_definitions.js"></script>
+  <script src="js/bundle.js"></script>
+  
+  <!-- JS generator -->
+  <script src="js/generators/JavaScript/Models.js"></script>
+  <script src="js/generators/JavaScript/predictors.js"></script>
+  <script src="js/generators/JavaScript/metrics.js"></script>
+  <script src="js/generators/JavaScript/data-visualization.js"></script>
+  <script src="js/generators/JavaScript/statistics.js"></script>
+  <script src="js/generators/JavaScript/data-analytics.js"></script>
+
+  <script src="js/log.js"></script>
+
+  <!-- Python generator -->
+  <script src="js/generators/Python/models.js"></script>
+  <script src="js/generators/Python/predictors.js"></script>
+  <script src="js/generators/Python/metrics.js"></script>
+  <script src="js/generators/Python/data-visualization.js"></script>
+  <script src="js/generators/Python/statistics.js"></script>
+  <script src="js/generators/Python/data-analytics.js"></script>
+
+  <!-- Julia generator -->
+  <script src="blockly/generators/Julia.js"></script>
+  <script src="blockly/generators/Julia/text.js"></script>
+  <script src="blockly/generators/Julia/math.js"></script>
+  <script src="blockly/generators/Julia/lists.js"></script>
+  <script src="blockly/generators/Julia/colour.js"></script>
+  <script src="blockly/generators/Julia/logic.js"></script>
+  <script src="blockly/generators/Julia/loops.js"></script>
+  <script src="blockly/generators/Julia/variables.js"></script>
+  <script src="blockly/generators/Julia/procedures.js"></script>
+  <script src="blockly/generators/Julia/data_analytics.js"></script>
+  <script src="blockly/generators/Julia/data-visualization.js"></script>
+  <script src="blockly/generators/Julia/statistics.js"></script>
+  <script src="blockly/generators/Julia/models.js"></script>
+  <script src="blockly/generators/Julia/predictions.js"></script>
+  <script src="blockly/generators/Julia/metrics.js"></script>
+
+  <script src="js/events.js"></script>
+
+  <div id="outputBox">
+    <div id="outputTitle">Output<span id="outputClose" onclick="document.getElementById('outputBox').style.display = 'none'">&times;</span></div>
+    <input type="file" id="pdfInput" accept="application/pdf">
+    <pre id="outputText"></pre>
+  </div>
+</body>
+</html>
